@@ -1,0 +1,15 @@
+# Compiled object files and binaries
+*.o
+*.elf
+*.bin
+*.iso
+*.img
+
+# Build directories
+bin/
+obj/
+iso_root/
+
+
+limine/
+.vscode/
