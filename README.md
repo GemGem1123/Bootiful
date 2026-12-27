@@ -1,0 +1,18 @@
+# Bootiful
+
+A hobbyist 64-bit operating system built from scratch in C
+
+## Features (Planned & Implemented)
+- [ ] 64-bit Limine bootloader integration & linear framebuffer setup
+- [ ] Custom pixel graphics & bitmap font rendering
+- [ ] GDT, IDT, and PS/2 keyboard input
+- [ ] Physical & virtual memory manager (paging)
+- [ ] Preemptive multitasking & mini scripting shell
+
+## Building & Running
+Requires `gcc`, `nasm`, `xorriso`, and `qemu-system-x86_64`.
+
+```bash
+make
+qemu--system-x86_64 -cdrom image.iso
+```
