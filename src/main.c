@@ -36,6 +36,60 @@ static volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
+//=====DRAWING TOOLS====
+
+/*  put_pixel()
+    A function to place a pixel on the screen 
+
+    take: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the pixel 
+        - y: the y cordinate of the puxel 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_pixel(struct limine_framebuffer * fb, size_t x, size_t y, size_t colour) {
+
+    // index: 
+    //  0  1  2 ... | W  W+1 ...   | 2W ...
+
+    // bound checking 
+    if (x >= fb->width || y >= fb->height) {
+        return;
+    }
+
+    // width of a row in bytes 
+    uint32_t w_bytes = fb->pitch; 
+    // each pixel is 4 bytes wide so width in pixels 
+    uint32_t w_pixels = w_bytes/4;  
+    
+    // where the pixels start 
+    volatile uint32_t * pixels = fb->address;
+
+    // get the y position 
+    size_t y_mapped = y*w_pixels;
+    // update the pixel 
+    pixels[y_mapped + x] = colour;
+}
+
+/* draw_rectangle()
+
+    take: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the rectangle  
+        - y: the y cordinate of the top left corner of the rectangle  
+        - height: the hight in pixles, of the rectangel to be drawn 
+        - length: the length in pixels, of the rectangel to be drawn 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_rectangle(struct limine_framebuffer * fb, size_t x, size_t y, size_t hight, size_t length, size_t colour) {
+
+    for (size_t i=0; i<hight; i++) {
+       for (size_t j=0; j<length; j++) {
+            draw_pixel(fb, (x+j), (y), colour);
+       } 
+       y++;
+    }
+}
 
 // The following will be our kernel's entry point.
 void kmain(void) {
@@ -56,12 +110,8 @@ void kmain(void) {
     //test drawing a line 
     struct limine_framebuffer * fb = framebuffer_request.response->framebuffers[0];
 
-    // where the pixle starts 
-    volatile uint32_t * pixels = fb->address;
+    //draw a rectangel 
+    draw_rectangle(fb, 250, 250, 100, 200, 0xffffff);
 
-    // draw line 
-    for (size_t i = 0; i < 100; i++) {
-        pixels[i] = 0xffffff;
-    }
     hcf();
 } 
