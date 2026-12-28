@@ -1,0 +1,62 @@
+#pragma once
+#include <stddef.h>
+
+/*  put_pixel()
+    A function to place a pixel on the screen 
+
+    take: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the pixel 
+        - y: the y cordinate of the puxel 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_pixel(struct limine_framebuffer * fb, size_t x, size_t y, size_t colour);
+
+/* draw_rectangle()
+    A function to draw a filled rectangle of colour on screen 
+
+    take: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the rectangle  
+        - y: the y cordinate of the top left corner of the rectangle  
+        - height: the hight in pixles, of the rectangel to be drawn 
+        - length: the length in pixels, of the rectangel to be drawn 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_rectangle(struct limine_framebuffer * fb, size_t x, size_t y, size_t hight, size_t length, size_t colour);
+
+/* draw_gradient 
+    A method to fill the whole screen with a gradient
+    black at the top left, getting bluer to the right and reder going down
+    
+    Takes: 
+        - fb: A framebuffer struct 
+*/
+void draw_graidient(struct limine_framebuffer * fb);
+
+// ==== TEXT ====
+
+/* draw_glyph()
+    Method to draw a single glyph 
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the glyph  
+        - y: the y cordinate of the top left corner of the glyph  
+        - glyph pointer to a array of 8 rows of hex, reprsenting the pixel placment for the glyph 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_t * glyph, size_t colour, size_t scale);
+
+/* draw_string()
+    Method to draw a string of characters  
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the text box  
+        - y: the y cordinate of the top left corner of the text box    
+        - String: pointer to a array of characters to print  
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t colour, size_t scale);
+

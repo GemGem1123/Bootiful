@@ -6,12 +6,15 @@ LIMINE_URL = https://github.com/Limine-Bootloader/Limine/releases/latest/downloa
 all: image.iso
 
 # Compile
-main.o: src/main.c src/limine.h
+draw.o: src/draw.c src/draw.h src/font.h src/limine.h
+	gcc $(CFLAGS) -c src/draw.c -o draw.o
+
+main.o: src/main.c src/limine.h src/draw.h
 	gcc $(CFLAGS) -c src/main.c -o main.o
 
 # Link
-kernel: main.o linker.lds
-	ld -nostdlib -static -z max-page-size=0x1000 -T linker.lds main.o -o kernel
+kernel: main.o draw.o linker.lds
+	ld -nostdlib -static -z max-page-size=0x1000 -T linker.lds main.o draw.o -o kernel
 
 # Download and build Limine (only happens once)
 limine-binary/limine:
@@ -32,4 +35,4 @@ run: image.iso
 	qemu-system-x86_64 -cdrom image.iso
 
 clean:
-	rm -rf main.o kernel iso_root image.iso
+	rm -rf main.o draw.o kernel iso_root image.iso
