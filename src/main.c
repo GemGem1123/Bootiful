@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include "limine.h"
+#include "font.h"
 
 // this function tells the CPU to sleep,
 // it returns nothing and never leaves its loop (until a interrupt wakes the CPU)
@@ -115,6 +116,61 @@ void draw_graidient(struct limine_framebuffer * fb) {
     }
 }
 
+// === TEXT ===
+
+/* draw_glyph()
+    Method to draw a single glyph 
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the glyph  
+        - y: the y cordinate of the top left corner of the glyph  
+        - glyph pointer to a array of 8 rows of hex, reprsenting the pixel placment for the glyph 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_t * glyph, size_t colour) {
+
+    for (size_t i=0; i<8; i++) {
+       for (size_t j=0; j<8; j++) {
+            // shidt to get the bit we want, &1 to remove everything else 
+            size_t testbit = (glyph[i] >> (7-j)) & 1;
+            if (testbit == 1) {
+                draw_pixel(fb, (x+j), (y), colour);
+            }
+       } 
+       y++;
+    }
+}
+
+/* draw_string()
+    Method to draw a string of characters  
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the text box  
+        - y: the y cordinate of the top left corner of the text box    
+        - String: pointer to a array of characters to print  
+        - length: length of the string in chracters 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t length, size_t colour) {
+
+    for (size_t i = 0; i < length; i++) {
+        // get index in array 
+        char current_character = string[i];
+
+        // add spaces 
+        if (current_character == ' ') {
+            x+=8; 
+            continue;
+        }
+
+        size_t index = current_character - 'A';
+        draw_glyph(fb, x, y, font[index], colour);
+        x+=8;
+    }
+}
+
 // The following will be our kernel's entry point.
 void kmain(void) {
 
@@ -138,6 +194,10 @@ void kmain(void) {
     //draw_rectangle(fb, 250, 250, 100, 200, 0xffffff);
 
     // draw gradient 
-    draw_graidient(fb);
+    //draw_graidient(fb);
+
+    //draw a glyph 
+    draw_string(fb, 250, 250, "HELLO WORLD", 11, 0xffffff);
+    draw_glyph(fb, 235, 250, glyph_Heart, 0xffffff);
     hcf();
 } 
