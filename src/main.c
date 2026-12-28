@@ -128,17 +128,17 @@ void draw_graidient(struct limine_framebuffer * fb) {
         - glyph pointer to a array of 8 rows of hex, reprsenting the pixel placment for the glyph 
         - colour: the hex digit you wish the pixels colour to be set to  
 */
-void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_t * glyph, size_t colour) {
+void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_t * glyph, size_t colour, size_t scale) {
 
     for (size_t i=0; i<8; i++) {
        for (size_t j=0; j<8; j++) {
-            // shidt to get the bit we want, &1 to remove everything else 
+            // shift to get the bit we want, &1 to remove everything else 
             size_t testbit = (glyph[i] >> (7-j)) & 1;
             if (testbit == 1) {
-                draw_pixel(fb, (x+j), (y), colour);
+                draw_rectangle(fb, (x +(j*scale)), y, (scale), (scale), colour);
             }
        } 
-       y++;
+       y+=scale;
     }
 }
 
@@ -150,24 +150,23 @@ void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_
         - x: the x cordinate of the top left corner of the text box  
         - y: the y cordinate of the top left corner of the text box    
         - String: pointer to a array of characters to print  
-        - length: length of the string in chracters 
         - colour: the hex digit you wish the pixels colour to be set to  
 */
-void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t length, size_t colour) {
+void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t colour, size_t scale) {
 
-    for (size_t i = 0; i < length; i++) {
+    for (size_t i = 0; (string[i] != '\0'); i++) {
         // get index in array 
         char current_character = string[i];
 
         // add spaces 
-        if (current_character == ' ') {
-            x+=8; 
+        if (current_character < 'A' || current_character > 'Z') {
+            x+=(8*scale); 
             continue;
         }
 
         size_t index = current_character - 'A';
-        draw_glyph(fb, x, y, font[index], colour);
-        x+=8;
+        draw_glyph(fb, x, y, font[index], colour, scale);
+        x+= (8*scale);
     }
 }
 
@@ -197,7 +196,7 @@ void kmain(void) {
     //draw_graidient(fb);
 
     //draw a glyph 
-    draw_string(fb, 250, 250, "HELLO WORLD", 11, 0xffffff);
-    draw_glyph(fb, 235, 250, glyph_Heart, 0xffffff);
+    draw_string(fb, 250, 250, "HELLO WORLD", 0xffffff, 3);
+    draw_glyph(fb, 200, 250, glyph_Heart, 0xffffff, 3);
     hcf();
 } 
