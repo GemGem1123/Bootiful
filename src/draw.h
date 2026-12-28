@@ -60,3 +60,16 @@ void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_
 */
 void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t colour, size_t scale);
 
+
+// === Kernel Pointer Stuff ===
+
+/* print()
+    print method, It's like draw_string, but starts at the cursor and moves it as it goes.
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - String: pointer to a array of characters to print  
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scele: scale to size text 
+*/
+void print(struct limine_framebuffer * fb, const char* string, size_t colour, size_t scale);

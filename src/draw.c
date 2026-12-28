@@ -134,3 +134,44 @@ void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char*
         x+= (8*scale);
     }
 }
+
+// A terminal remebers where it got to, so the next peice of text can carry on from there 
+// and so we need to store a position 
+static size_t cursor_x = 50;
+static size_t cursor_y = 50;
+
+/* print()
+    print method, It's like draw_string, but starts at the cursor and moves it as it goes.
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - String: pointer to a array of characters to print  
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scele: scale to size text 
+*/
+void print(struct limine_framebuffer * fb, const char* string, size_t colour, size_t scale) {
+
+    for (size_t i = 0; (string[i] != '\0'); i++) {
+        // get index in array 
+        char current_character = string[i];
+
+        if (current_character == '\n' || cursor_x >= ((fb->width) - 20)) {
+            cursor_x = 50;
+            cursor_y+=(scale*8)+(scale);
+
+            if (current_character == '\n' ) {
+                continue;
+            }
+        }
+
+        // add spaces 
+        if (current_character < 'A' || current_character > 'Z') {
+            cursor_x+=(8*scale); 
+            continue;
+        }
+
+        size_t index = current_character - 'A';
+        draw_glyph(fb, cursor_x, cursor_y, font[index], colour, scale);
+        cursor_x+= (8*scale);
+    }
+}

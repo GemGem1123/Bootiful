@@ -64,7 +64,12 @@ void kmain(void) {
     //draw_graidient(fb);
 
     //draw a glyph 
-    draw_string(fb, 250, 250, "HELLO WORLD", 0xffffff, 3);
-    draw_glyph(fb, 200, 250, glyph_Heart, 0xff00bb, 3);
+    //draw_string(fb, 250, 250, "HELLO WORLD", 0xffffff, 3);
+    //draw_glyph(fb, 200, 250, glyph_Heart, 0xff00bb, 3);
+
+    print(fb,"AAAAAAAAAAAA LLLLLLLLOOOOOONNNNNNNNGGGGGGGGGGGGG LINE", 0xffffff, 3);
+    print(fb,"\n \n", 0xffffff, 3);
+
+    print(fb, "HELLO\nWORLD", 0xffffff, 3);
     hcf();
 } 
