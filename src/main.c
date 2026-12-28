@@ -72,6 +72,7 @@ void draw_pixel(struct limine_framebuffer * fb, size_t x, size_t y, size_t colou
 }
 
 /* draw_rectangle()
+    A function to draw a filled rectangle of colour on screen 
 
     take: 
         - fb: A framebuffer struct 
@@ -88,6 +89,29 @@ void draw_rectangle(struct limine_framebuffer * fb, size_t x, size_t y, size_t h
             draw_pixel(fb, (x+j), (y), colour);
        } 
        y++;
+    }
+}
+
+/* draw_gradient 
+    A method to fill the whole screen with a gradient
+    black at the top left, getting bluer to the right and reder going down
+    
+    Takes: 
+        - fb: A framebuffer struct 
+*/
+void draw_graidient(struct limine_framebuffer * fb) {
+    // loop over the whole screen 
+    size_t width = fb->width; 
+    size_t height = fb->height;
+   
+    for (size_t y=0; y<height; y++) {
+       for (size_t x=0; x<width; x++) {
+            //scale colour
+            size_t blueness = (255 * x) /width;
+            size_t redness = (255 * y) /height;
+            size_t colour = (redness << 16) + blueness;
+            draw_pixel(fb, x, y, colour);
+       } 
     }
 }
 
@@ -111,7 +135,9 @@ void kmain(void) {
     struct limine_framebuffer * fb = framebuffer_request.response->framebuffers[0];
 
     //draw a rectangel 
-    draw_rectangle(fb, 250, 250, 100, 200, 0xffffff);
+    //draw_rectangle(fb, 250, 250, 100, 200, 0xffffff);
 
+    // draw gradient 
+    draw_graidient(fb);
     hcf();
 } 
