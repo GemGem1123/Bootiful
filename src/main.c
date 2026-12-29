@@ -73,5 +73,7 @@ void kmain(void) {
     print(fb, "HELLO\nWORLD 1011A\n101 \n", 0xffffff, 3);
     print_number(fb, 100, 0xffffff, 3);
 
+    put_char(fb, 'A', 0xffffff, 3);
+
     hcf();
 } 

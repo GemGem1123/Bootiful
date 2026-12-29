@@ -184,34 +184,8 @@ void print(struct limine_framebuffer * fb, const char* string, size_t colour, si
     for (size_t i = 0; (string[i] != '\0'); i++) {
         // get index in array 
         char current_character = string[i];
-
-        if (current_character == '\n' || cursor_x >= ((fb->width) - (scale*8))) {
-            cursor_x = 50;
-            cursor_y+=(scale*8)+(scale);
-
-            if (current_character == '\n' ) {
-                continue;
-            }
-        }
-
-        //printing numbers
-        if (current_character >= '0' && current_character <= '9') {
-            size_t index = current_character - '0';
-            draw_glyph(fb, cursor_x, cursor_y, digits[index], colour, scale);
-            cursor_x+=(8*scale); 
-            continue;
-        }
-
-        // add spaces 
-        if (current_character < 'A' || current_character > 'Z') {
-            cursor_x+=(8*scale); 
-            continue;
-        }
-
-        size_t index = current_character - 'A';
-        draw_glyph(fb, cursor_x, cursor_y, font[index], colour, scale);
-        cursor_x+= (8*scale);
-    }
+        put_char(fb, current_character, colour, scale);
+     }
 }
 
 /* print_number()
@@ -235,14 +209,48 @@ void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, siz
     while (count > 0) {
         count--;
 
-        // Wrap to next line if we hit the right edge (matches your print() logic)
-        if (cursor_x >= ((fb->width) - (scale*8))) {
-            cursor_x = 50;
-            cursor_y += (scale * 8) + scale;
-        }
-
-        draw_glyph(fb, cursor_x, cursor_y, digits[tokens[count]], colour, scale);
-        cursor_x += (8 * scale);
+        put_char(fb, ('0' + tokens[count]), colour, scale);
     }
 }
 
+/* put_char()
+    deals with one character at the cursor
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - c: a character
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scale: scale to size text 
+*/
+void put_char(struct limine_framebuffer * fb, char c, size_t colour, size_t scale) {
+
+    // end of line 
+    if (c == '\n' || cursor_x >= ((fb->width) - (scale*8))) {
+            cursor_x = 50;
+            cursor_y+=(scale*8)+(scale);
+
+            if (c == '\n' ) {
+                return;
+            }
+        }
+
+        //printing numbers
+        if (c >= '0' && c <= '9') {
+            size_t index = c - '0';
+            draw_glyph(fb, cursor_x, cursor_y, digits[index], colour, scale);
+            cursor_x+=(8*scale); 
+            return;
+        }
+
+        // add spaces 
+        if (c >= 'A' && c <= 'Z') {
+            size_t index = c - 'A';
+            draw_glyph(fb, cursor_x, cursor_y, font[index], colour, scale);
+            cursor_x+= (8*scale);
+            return;
+        }
+
+        // ANYTHING ELSE
+        cursor_x+= (8*scale);
+        return;
+}

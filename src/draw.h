@@ -98,3 +98,14 @@ void print(struct limine_framebuffer * fb, const char* string, size_t colour, si
         - scale: scale to size text 
 */
 void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, size_t scale);
+
+/* put_char()
+    deals with one character at the cursor
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - c: a character
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scale: scale to size text 
+*/
+void put_char(struct limine_framebuffer * fb, char c, size_t colour, size_t scale);
