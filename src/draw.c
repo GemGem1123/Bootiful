@@ -135,6 +135,36 @@ void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char*
     }
 }
 
+/* draw_number()
+    Method to draw a string of characters  
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the text box  
+        - y: the y cordinate of the top left corner of the text box    
+        - n: number to print 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_number(struct limine_framebuffer * fb, size_t x, size_t y, uint64_t n, size_t colour, size_t scale) {
+    // Max digits in a uint64_t is 20 (18446744073709551615)
+    uint8_t tokens[20]; 
+    size_t count = 0;
+
+    do {
+        tokens[count++] = n % 10;
+        n /= 10;
+    } while (n != 0);
+
+    // Draw digits in reverse from the buffer
+    // which puts them back in the right order
+    while (count > 0) {
+        count--;
+        draw_glyph(fb, x, y, digits[tokens[count]], colour, scale);
+        x += (8*scale);
+    }
+}
+
+
 // A terminal remebers where it got to, so the next peice of text can carry on from there 
 // and so we need to store a position 
 static size_t cursor_x = 50;
@@ -175,3 +205,36 @@ void print(struct limine_framebuffer * fb, const char* string, size_t colour, si
         cursor_x+= (8*scale);
     }
 }
+
+/* print_number()
+    print method, It's like draw_number, but starts at the cursor and moves it as it goes.
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - n: integer to print 
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scale: scale to size text 
+*/
+void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, size_t scale) {
+    uint8_t tokens[20];
+    size_t count = 0;
+
+    do {
+        tokens[count++] = n % 10;
+        n /= 10;
+    } while (n != 0);
+
+    while (count > 0) {
+        count--;
+
+        // Wrap to next line if we hit the right edge (matches your print() logic)
+        if (cursor_x >= ((fb->width) - 20)) {
+            cursor_x = 50;
+            cursor_y += (scale * 8) + scale;
+        }
+
+        draw_glyph(fb, cursor_x, cursor_y, digits[tokens[count]], colour, scale);
+        cursor_x += (8 * scale);
+    }
+}
+

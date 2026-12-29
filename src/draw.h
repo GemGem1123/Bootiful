@@ -61,6 +61,20 @@ void draw_glyph(struct limine_framebuffer * fb, size_t x, size_t y, const uint8_
 void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char* string, size_t colour, size_t scale);
 
 
+/* draw_number()
+    Method to draw a string of characters  
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - x: the x cordinate of the top left corner of the text box  
+        - y: the y cordinate of the top left corner of the text box    
+        - n: number to print 
+        - colour: the hex digit you wish the pixels colour to be set to  
+*/
+void draw_number(struct limine_framebuffer * fb, size_t x, size_t y, uint64_t n, size_t colour, size_t scale);
+
+
+
 // === Kernel Pointer Stuff ===
 
 /* print()
@@ -73,3 +87,14 @@ void draw_string(struct limine_framebuffer * fb, size_t x, size_t y, const char*
         - scele: scale to size text 
 */
 void print(struct limine_framebuffer * fb, const char* string, size_t colour, size_t scale);
+
+/* print_number()
+    print method, It's like draw_number, but starts at the cursor and moves it as it goes.
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - n: integer to print 
+        - colour: the hex digit you wish the pixels colour to be set to  
+        - scale: scale to size text 
+*/
+void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, size_t scale);

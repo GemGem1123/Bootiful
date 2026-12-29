@@ -70,6 +70,8 @@ void kmain(void) {
     print(fb,"AAAAAAAAAAAA LLLLLLLLOOOOOONNNNNNNNGGGGGGGGGGGGG LINE", 0xffffff, 3);
     print(fb,"\n \n", 0xffffff, 3);
 
-    print(fb, "HELLO\nWORLD", 0xffffff, 3);
+    print(fb, "HELLO\nWORLD\n", 0xffffff, 3);
+    print_number(fb, 100, 0xffffff, 3);
+    
     hcf();
 } 
