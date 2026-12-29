@@ -185,13 +185,21 @@ void print(struct limine_framebuffer * fb, const char* string, size_t colour, si
         // get index in array 
         char current_character = string[i];
 
-        if (current_character == '\n' || cursor_x >= ((fb->width) - 20)) {
+        if (current_character == '\n' || cursor_x >= ((fb->width) - (scale*8))) {
             cursor_x = 50;
             cursor_y+=(scale*8)+(scale);
 
             if (current_character == '\n' ) {
                 continue;
             }
+        }
+
+        //printing numbers
+        if (current_character >= '0' && current_character <= '9') {
+            size_t index = current_character - '0';
+            draw_glyph(fb, cursor_x, cursor_y, digits[index], colour, scale);
+            cursor_x+=(8*scale); 
+            continue;
         }
 
         // add spaces 
@@ -228,7 +236,7 @@ void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, siz
         count--;
 
         // Wrap to next line if we hit the right edge (matches your print() logic)
-        if (cursor_x >= ((fb->width) - 20)) {
+        if (cursor_x >= ((fb->width) - (scale*8))) {
             cursor_x = 50;
             cursor_y += (scale * 8) + scale;
         }
