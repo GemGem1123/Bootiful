@@ -99,6 +99,15 @@ void print(struct limine_framebuffer * fb, const char* string, size_t colour, si
 */
 void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, size_t scale);
 
+/* scroll()
+    moves every pixel up by one line of ext then clesr the line at the bottom 
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - line_height: height of each line 
+*/
+void scroll(struct limine_framebuffer * fb, size_t line_heigth);
+
 /* put_char()
     deals with one character at the cursor
 

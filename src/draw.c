@@ -208,10 +208,42 @@ void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, siz
 
     while (count > 0) {
         count--;
-
         put_char(fb, ('0' + tokens[count]), colour, scale);
     }
 }
+
+/* scroll()
+    moves every pixel up by one line of ext then clesr the line at the bottom 
+
+    Takes: 
+        - fb: A framebuffer struct 
+        - line_height: height of each line 
+*/
+void scroll(struct limine_framebuffer *fb, size_t line_height) {
+    volatile uint32_t *pixels = (volatile uint32_t *)fb->address;
+    
+    // Pitch is the number of bytes per row
+    // divide by 4 for 32-bit pixels
+    size_t w_pixels = fb->pitch / 4;
+
+    for (size_t y = 0; y < fb->height; y++) {
+        size_t dst_row = y * w_pixels;
+
+        if (y + line_height < fb->height) {
+            // Copy the row from pixels below
+            size_t src_row = (y + line_height) * w_pixels;
+            for (size_t x = 0; x < fb->width; x++) {
+                pixels[dst_row + x] = pixels[src_row + x];
+            }
+        } else {
+            // Clear the exposed bottom rows 
+            for (size_t x = 0; x < fb->width; x++) {
+                pixels[dst_row + x] = 0;
+            }
+        }
+    }
+}
+
 
 /* put_char()
     deals with one character at the cursor
@@ -224,33 +256,47 @@ void print_number(struct limine_framebuffer * fb, uint64_t n, size_t colour, siz
 */
 void put_char(struct limine_framebuffer * fb, char c, size_t colour, size_t scale) {
 
-    // end of line 
+    size_t char_width = 8 * scale;
+    size_t char_height = 8 * scale;
+
+    // Includes 1px scaled line spacing
+    size_t line_height = char_height + scale; 
+
+    // end of line, and scrooling 
     if (c == '\n' || cursor_x >= ((fb->width) - (scale*8))) {
-            cursor_x = 50;
-            cursor_y+=(scale*8)+(scale);
+        cursor_x = 50;
+        cursor_y+=line_height;
 
-            if (c == '\n' ) {
-                return;
-            }
-        }
+        // check if the line fits 
+        if (cursor_y + char_height >  fb->height) {
+            scroll(fb, line_height);
+            cursor_y-= line_height;
+        } 
 
-        //printing numbers
-        if (c >= '0' && c <= '9') {
-            size_t index = c - '0';
-            draw_glyph(fb, cursor_x, cursor_y, digits[index], colour, scale);
-            cursor_x+=(8*scale); 
+        if (c == '\n' ) {
             return;
         }
+    }
 
-        // add spaces 
-        if (c >= 'A' && c <= 'Z') {
-            size_t index = c - 'A';
-            draw_glyph(fb, cursor_x, cursor_y, font[index], colour, scale);
-            cursor_x+= (8*scale);
-            return;
-        }
+    //printing numbers
+    if (c >= '0' && c <= '9') {
+        size_t index = c - '0';
+        draw_glyph(fb, cursor_x, cursor_y, digits[index], colour, scale);
+        cursor_x+=(8*scale); 
+        return;
+    }
 
-        // ANYTHING ELSE
+    // Characters 
+    // Font only supports cappitals for time being. 
+    if (c >= 'a' && c <= 'z') c -= 32;
+    if (c >= 'A' && c <= 'Z') {
+        size_t index = c - 'A';
+        draw_glyph(fb, cursor_x, cursor_y, font[index], colour, scale);
         cursor_x+= (8*scale);
         return;
+    }
+
+    // ANYTHING ELSE
+    cursor_x+= (8*scale);
+    return;
 }
